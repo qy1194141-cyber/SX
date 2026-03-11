@@ -1,0 +1,359 @@
+const defaultYaml = `cv:
+  name: John Doe
+  location: San Francisco, CA
+  email: john.doe@email.com
+  headline: PhD Candidate in Computer Science
+  website: https://rendercv.com/
+  social_networks:
+    - network: LinkedIn
+      username: rendercv
+    - network: GitHub
+      username: rendercv
+  sections:
+    Welcome to RenderCV:
+      - RenderCV 读取 YAML 简历并生成具有专业排版的 PDF。
+      - 此站点是基于 RenderCV 的 ResumeCraft 实时编辑器雏形。
+    education:
+      - institution: Princeton University
+        area: Computer Science
+        degree: PhD
+        date:
+          start_date: 2018-09
+          end_date: 2023-05
+        location: Princeton, NJ
+        highlights:
+          - "Thesis: Efficient Neural Architecture Search for Resource-Constrained Deployment"
+          - NSF Graduate Research Fellowship
+`;
+
+function showToast(message, options = {}) {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+
+  toast.textContent = message;
+  toast.classList.remove('hidden', 'error');
+  if (options.type === 'error') {
+    toast.classList.add('error');
+  }
+  void toast.offsetWidth;
+  toast.classList.add('visible');
+
+  const duration = options.duration ?? 2600;
+  setTimeout(() => {
+    toast.classList.remove('visible');
+  }, duration);
+}
+
+function readYamlFromEditor() {
+  const textarea = document.getElementById('yaml-editor');
+  return textarea ? textarea.value : '';
+}
+
+function writeYamlToEditor(text) {
+  const textarea = document.getElementById('yaml-editor');
+  if (textarea) {
+    textarea.value = text;
+  }
+}
+
+function syncSidebarFromYaml(doc) {
+  const cv = doc?.cv || {};
+  const nameInput = document.getElementById('name-input');
+  const headlineInput = document.getElementById('headline-input');
+  const locationInput = document.getElementById('location-input');
+  const emailInput = document.getElementById('email-input');
+  const phoneInput = document.getElementById('phone-input');
+  const themeSelect = document.getElementById('theme-select');
+  const pageSizeSelect = document.getElementById('page-size-select');
+  const languageSelect = document.getElementById('language-select');
+
+  if (nameInput) nameInput.value = cv.name || '';
+  if (headlineInput) headlineInput.value = cv.headline || '';
+  if (locationInput) locationInput.value = cv.location || '';
+  if (emailInput) emailInput.value = cv.email || '';
+  if (phoneInput) phoneInput.value = cv.phone || '';
+
+  const design = doc?.design || {};
+  if (themeSelect && design.theme) themeSelect.value = design.theme;
+  if (pageSizeSelect && design.page?.size) pageSizeSelect.value = design.page.size;
+  if (languageSelect && doc?.locale?.language) {
+    languageSelect.value = doc.locale.language;
+  }
+}
+
+function buildPreviewHtml(doc) {
+  if (!doc || typeof doc !== 'object') {
+    return '<div class="preview-card">无法解析 YAML，请检查语法。</div>';
+  }
+
+  const cv = doc.cv || {};
+  const sections = cv.sections || {};
+
+  const name = cv.name || '姓名';
+  const headline = cv.headline || '';
+  const location = cv.location || '';
+  const email = cv.email || '';
+  const phone = cv.phone || '';
+  const website = cv.website || '';
+
+  let connections = [];
+  if (location) connections.push(location);
+  if (email) connections.push(email);
+  if (phone) connections.push(phone);
+  if (website) connections.push(website);
+
+  const socialNetworks =
+    Array.isArray(cv.social_networks) && cv.social_networks.length > 0
+      ? cv.social_networks
+      : [];
+
+  let sectionsHtml = '';
+  for (const [sectionTitle, value] of Object.entries(sections)) {
+    sectionsHtml += `<div class="preview-section">`;
+    sectionsHtml += `<div class="preview-section-title">${sectionTitle}</div>`;
+
+    if (Array.isArray(value)) {
+      value.forEach((item) => {
+        if (typeof item === 'string') {
+          sectionsHtml += `<div class="preview-bullet">${item}</div>`;
+        } else if (item && typeof item === 'object') {
+          const title = item.institution || item.title || item.position || '';
+          const area = item.area || item.company || '';
+          const location = item.location || '';
+          const startDate = item.date?.start_date || item.start_date || '';
+          const endDate =
+            item.date?.end_date || item.end_date || doc?.locale?.present || '';
+          const highlights = Array.isArray(item.highlights) ? item.highlights : [];
+
+          sectionsHtml += `<div class="preview-entry">`;
+          if (title) {
+            sectionsHtml += `<div class="preview-entry-title">${title}</div>`;
+          }
+          if (area || location) {
+            sectionsHtml += `<div class="preview-entry-subtitle">${[area, location]
+              .filter(Boolean)
+              .join(' · ')}</div>`;
+          }
+          if (startDate || endDate) {
+            sectionsHtml += `<div class="preview-entry-meta">${[
+              startDate,
+              endDate,
+            ]
+              .filter(Boolean)
+              .join(' – ')}</div>`;
+          }
+          if (highlights.length > 0) {
+            sectionsHtml += `<div class="preview-entry-highlights">`;
+            highlights.forEach((h) => {
+              sectionsHtml += `<div class="preview-entry-highlight">${h}</div>`;
+            });
+            sectionsHtml += `</div>`;
+          }
+          sectionsHtml += `</div>`;
+        }
+      });
+    }
+
+    sectionsHtml += `</div>`;
+  }
+
+  const socialHtml =
+    socialNetworks.length > 0
+      ? `<div class="preview-entry-meta">
+  ${socialNetworks
+    .map((sn) => {
+      const n = sn.network || '';
+      const u = sn.username || '';
+      return [n, u].filter(Boolean).join(': ');
+    })
+    .join(' · ')}
+</div>`
+      : '';
+
+  const connectionsHtml =
+    connections.length > 0
+      ? `<div class="preview-meta">
+  ${connections
+    .map((item) => `<div>${item}</div>`)
+    .join('')}
+  ${socialHtml}
+</div>`
+      : socialHtml
+      ? `<div class="preview-meta">${socialHtml}</div>`
+      : '';
+
+  return `
+<div class="preview-card">
+  <div class="preview-header">
+    <div>
+      <div class="preview-name">${name}</div>
+      ${
+        headline
+          ? `<div class="preview-headline">${headline}</div>`
+          : ''
+      }
+    </div>
+    ${connectionsHtml}
+  </div>
+  ${sectionsHtml}
+</div>
+`;
+}
+
+function updatePreview() {
+  const preview = document.getElementById('preview-content');
+  if (!preview) return;
+
+  const yamlText = readYamlFromEditor();
+  if (!yamlText.trim()) {
+    preview.innerHTML =
+      '<div class="preview-card">在左侧编辑 YAML，预览会自动更新。</div>';
+    return;
+  }
+
+  try {
+    const doc = window.jsyaml.load(yamlText);
+    preview.innerHTML = buildPreviewHtml(doc);
+    syncSidebarFromYaml(doc);
+  } catch (err) {
+    preview.innerHTML = `<div class="preview-card">YAML 解析错误：${
+      err?.message || String(err)
+    }</div>`;
+  }
+}
+
+function formatYaml() {
+  const text = readYamlFromEditor();
+  if (!text.trim()) {
+    showToast('没有可格式化的内容');
+    return;
+  }
+
+  try {
+    const doc = window.jsyaml.load(text);
+    const formatted = window.jsyaml.dump(doc, {
+      indent: 2,
+      lineWidth: 80,
+    });
+    writeYamlToEditor(formatted);
+    updatePreview();
+    showToast('YAML 已格式化');
+  } catch (err) {
+    showToast(`格式化失败：${err?.message || String(err)}`, { type: 'error' });
+  }
+}
+
+function initSidebarBindings() {
+  const bind = (id, updater) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      try {
+        const text = readYamlFromEditor();
+        const doc = window.jsyaml.load(text) || {};
+        updater(doc, el.value);
+        const updated = window.jsyaml.dump(doc, { indent: 2, lineWidth: 80 });
+        writeYamlToEditor(updated);
+        updatePreview();
+      } catch (err) {
+        showToast(`同步到 YAML 失败：${err?.message || String(err)}`, { type: 'error' });
+      }
+    });
+  };
+
+  bind('name-input', (doc, value) => {
+    doc.cv = doc.cv || {};
+    doc.cv.name = value;
+  });
+  bind('headline-input', (doc, value) => {
+    doc.cv = doc.cv || {};
+    doc.cv.headline = value;
+  });
+  bind('location-input', (doc, value) => {
+    doc.cv = doc.cv || {};
+    doc.cv.location = value;
+  });
+  bind('email-input', (doc, value) => {
+    doc.cv = doc.cv || {};
+    doc.cv.email = value;
+  });
+  bind('phone-input', (doc, value) => {
+    doc.cv = doc.cv || {};
+    doc.cv.phone = value;
+  });
+
+  bind('theme-select', (doc, value) => {
+    doc.design = doc.design || {};
+    doc.design.theme = value;
+  });
+  bind('page-size-select', (doc, value) => {
+    doc.design = doc.design || {};
+    doc.design.page = doc.design.page || {};
+    doc.design.page.size = value;
+  });
+  bind('language-select', (doc, value) => {
+    doc.locale = doc.locale || {};
+    doc.locale.language = value;
+  });
+}
+
+function setupButtons() {
+  const formatBtn = document.getElementById('format-yaml-btn');
+  if (formatBtn) {
+    formatBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      formatYaml();
+    });
+  }
+
+  const newCvBtn = document.getElementById('new-cv-btn');
+  if (newCvBtn) {
+    newCvBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      writeYamlToEditor(defaultYaml);
+      updatePreview();
+      showToast('已载入示例简历 YAML');
+    });
+  }
+
+  const downloadYamlBtn = document.getElementById('download-yaml-btn');
+  if (downloadYamlBtn) {
+    downloadYamlBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const blob = new Blob([readYamlFromEditor() || ''], {
+        type: 'text/yaml;charset=utf-8;',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ResumeCraft_CV.yaml';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('YAML 已下载');
+    });
+  }
+
+  const renderPdfBtn = document.getElementById('render-pdf-btn');
+  if (renderPdfBtn) {
+    renderPdfBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      showToast('PDF 渲染暂为占位，后续可集成 RenderCV / Typst 管线。');
+    });
+  }
+
+  const importPdfBtn = document.getElementById('import-pdf-btn');
+  if (importPdfBtn) {
+    importPdfBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      showToast('从 PDF 反向生成 YAML 需要复杂解析，目前暂未实现。', { type: 'error' });
+    });
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  writeYamlToEditor(defaultYaml);
+  initSidebarBindings();
+  setupButtons();
+  updatePreview();
+});
+

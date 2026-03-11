@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <title>ResumeCraft</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <!-- YAML 解析库将由JavaScript动态加载 -->
+  </head>
+  <body>
+    <div class="app-root">
+      <header class="app-header">
+        <div class="logo-area">
+          <span class="logo-mark">RC</span>
+          <span class="logo-text" data-i18n-key="app.title">ResumeCraft</span>
+        </div>
+        <nav class="header-actions">
+          <button class="primary-btn" id="new-cv-btn" data-i18n-key="btn.new_cv">新建简历</button>
+          <button class="ghost-btn" id="download-yaml-btn" data-i18n-key="btn.download_yaml">下载 YAML</button>
+        </nav>
+      </header>
+
+      <main class="app-main">
+        <!-- 左侧：设计设置 -->
+        <aside class="left-sidebar">
+          <div class="sidebar-section">
+            <h2 class="sidebar-title" data-i18n-key="sidebar.design">设计</h2>
+            <div class="field">
+              <label for="theme-select" data-i18n-key="field.theme">主题</label>
+              <select id="theme-select">
+                <option value="classic">classic</option>
+                <option value="engineeringresumes">engineeringresumes</option>
+                <option value="moderncv">moderncv</option>
+                <option value="engineeringclassic">engineeringclassic</option>
+                <option value="sb2nov">sb2nov</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="page-size-select" data-i18n-key="field.page_size">纸张大小</label>
+              <select id="page-size-select">
+                <option value="a4">A4</option>
+                <option value="us-letter">US Letter</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="font-select" data-i18n-key="field.font">字体</label>
+              <select id="font-select">
+                <option value="system-ui">系统默认</option>
+                <option value="Inter, system-ui">Inter</option>
+                <option value="Roboto, system-ui">Roboto</option>
+                <option value="'Segoe UI', system-ui">Segoe UI</option>
+                <option value="'Helvetica Neue', system-ui">Helvetica Neue</option>
+                <option value="Georgia, serif">Georgia</option>
+              </select>
+            </div>
+          </div>
+
+        </aside>
+
+        <!-- 中间：简历输入与YAML编辑器 -->
+        <section class="center-input">
+          <div class="editor-preview-tabs">
+            <div class="tabs-left">
+              <button class="tab-btn active" data-tab="form">表单</button>
+              <button class="tab-btn" data-tab="yaml">YAML</button>
+            </div>
+            <div class="tabs-right">
+              <button class="secondary-btn" id="format-yaml-btn" data-i18n-key="btn.format_yaml">格式化 YAML</button>
+              <button class="primary-btn" id="render-pdf-btn" data-i18n-key="btn.render_pdf">导出 PDF</button>
+            </div>
+          </div>
+
+          <div class="center-input-body">
+            <!-- 表单标签内容 -->
+            <div class="form-pane active" data-tab="form">
+              <div class="sidebar-section">
+                <h2 class="sidebar-title" data-i18n-key="sidebar.basic_info">基本信息</h2>
+                <div class="field">
+                  <label for="name-input" data-i18n-key="field.name">姓名</label>
+                  <input id="name-input" type="text" placeholder="例如：John Doe" data-i18n-key="placeholder.name" />
+                </div>
+                <div class="field">
+                  <label for="headline-input" data-i18n-key="field.headline">标题</label>
+                  <input id="headline-input" type="text" placeholder="例如：软件工程师 / 博士生" data-i18n-key="placeholder.headline" />
+                </div>
+                <div class="field">
+                  <label for="location-input" data-i18n-key="field.location">所在地</label>
+                  <input id="location-input" type="text" placeholder="城市，国家或地区" data-i18n-key="placeholder.location" />
+                </div>
+                <div class="field">
+                  <label for="email-input" data-i18n-key="field.email">邮箱</label>
+                  <input id="email-input" type="email" placeholder="you@example.com" data-i18n-key="placeholder.email" />
+                </div>
+                <div class="field">
+                  <label for="phone-input" data-i18n-key="field.phone">电话</label>
+                  <input id="phone-input" type="tel" placeholder="+86 ..." data-i18n-key="placeholder.phone" />
+                </div>
+              </div>
+
+              <div class="sidebar-section collapsible" id="education-section">
+                <div class="section-header">
+                  <h2 class="sidebar-title" data-i18n-key="sidebar.education">教育经历</h2>
+                  <span class="section-count" data-count="0">0</span>
+                </div>
+                <div class="section-content"></div>
+                <button class="add-entry-btn" data-section="education" data-i18n-key="btn.add_education">+ 添加教育经历</button>
+              </div>
+
+              <div class="sidebar-section collapsible" id="experience-section">
+                <div class="section-header">
+                  <h2 class="sidebar-title" data-i18n-key="sidebar.experience">工作经历</h2>
+                  <span class="section-count" data-count="0">0</span>
+                </div>
+                <div class="section-content"></div>
+                <button class="add-entry-btn" data-section="experience" data-i18n-key="btn.add_experience">+ 添加工作经历</button>
+              </div>
+
+              <div class="sidebar-section collapsible" id="projects-section">
+                <div class="section-header">
+                  <h2 class="sidebar-title" data-i18n-key="sidebar.projects">项目经验</h2>
+                  <span class="section-count" data-count="0">0</span>
+                </div>
+                <div class="section-content"></div>
+                <button class="add-entry-btn" data-section="projects" data-i18n-key="btn.add_project">+ 添加项目</button>
+              </div>
+            </div>
+
+            <!-- YAML标签内容 -->
+            <div class="yaml-editor-pane" data-tab="yaml">
+              <textarea
+                id="yaml-editor"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+                autocorrect="off"
+              ></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右侧：实时预览 -->
+        <section class="right-preview">
+          <div class="preview-pane">
+            <div class="preview-toolbar">
+              <span class="preview-title" data-i18n-key="preview.title">实时预览</span>
+            </div>
+            <div id="preview-content" class="preview-content"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="./main.js"></script>
+  </body>
+  </html>
+

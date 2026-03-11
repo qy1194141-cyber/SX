@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <title>ResumeCraft - 基于 RenderCV 的简历编辑器</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <!-- YAML 解析库（浏览器端） -->
+    <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+  </head>
+  <body>
+    <div class="app-root">
+      <header class="app-header">
+        <div class="logo-area">
+          <span class="logo-mark">RC</span>
+          <span class="logo-text">ResumeCraft</span>
+        </div>
+        <nav class="header-actions">
+          <button class="primary-btn" id="new-cv-btn">新建简历</button>
+          <button class="ghost-btn" id="import-pdf-btn">从 PDF 导入</button>
+          <button class="ghost-btn" id="download-yaml-btn">下载 YAML</button>
+        </nav>
+      </header>
+
+      <main class="app-main">
+        <aside class="left-sidebar">
+          <div class="sidebar-section">
+            <h2 class="sidebar-title">基本信息</h2>
+            <div class="field">
+              <label for="name-input">姓名</label>
+              <input id="name-input" type="text" placeholder="例如：John Doe" />
+            </div>
+            <div class="field">
+              <label for="headline-input">标题</label>
+              <input id="headline-input" type="text" placeholder="例如：软件工程师 / 博士生" />
+            </div>
+            <div class="field">
+              <label for="location-input">所在地</label>
+              <input id="location-input" type="text" placeholder="城市，国家或地区" />
+            </div>
+            <div class="field">
+              <label for="email-input">邮箱</label>
+              <input id="email-input" type="email" placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label for="phone-input">电话</label>
+              <input id="phone-input" type="tel" placeholder="+86 ..." />
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <h2 class="sidebar-title">设计</h2>
+            <div class="field">
+              <label for="theme-select">主题</label>
+              <select id="theme-select">
+                <option value="classic">classic</option>
+                <option value="engineeringresumes">engineeringresumes</option>
+                <option value="moderncv">moderncv</option>
+                <option value="engineeringclassic">engineeringclassic</option>
+                <option value="sb2nov">sb2nov</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="page-size-select">纸张大小</label>
+              <select id="page-size-select">
+                <option value="a4">A4</option>
+                <option value="us-letter">US Letter</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <h2 class="sidebar-title">语言</h2>
+            <div class="field">
+              <label for="language-select">语言</label>
+              <select id="language-select">
+                <option value="english">english</option>
+                <option value="chinese">chinese</option>
+                <option value="german">german</option>
+                <option value="french">french</option>
+              </select>
+            </div>
+          </div>
+        </aside>
+
+        <section class="editor-preview">
+          <div class="editor-preview-tabs">
+            <div class="tabs-left">
+              <button class="tab-btn active" data-tab="yaml">YAML</button>
+            </div>
+            <div class="tabs-right">
+              <button class="secondary-btn" id="format-yaml-btn">格式化 YAML</button>
+              <button class="primary-btn" id="render-pdf-btn">渲染 PDF（占位）</button>
+            </div>
+          </div>
+
+          <div class="editor-preview-body">
+            <section class="yaml-editor-pane">
+              <textarea
+                id="yaml-editor"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+                autocorrect="off"
+              ></textarea>
+            </section>
+
+            <section class="preview-pane">
+              <div class="preview-toolbar">
+                <span class="preview-title">实时预览（HTML 占位，未来接入 RenderCV）</span>
+              </div>
+              <div id="preview-content" class="preview-content"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="./main.js"></script>
+  </body>
+  </html>
+
